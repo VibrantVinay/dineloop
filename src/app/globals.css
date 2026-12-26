@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-cream: #FAF7F2;
+  --color-cream-soft: #F3EEE4;
+  --color-cream-card: #FFFFFF;
+  --color-cream-border: #E6DEC8;
+  --color-ink: #17181C;
+  --color-ink-muted: #635D53;
+  --color-gold: #B88B32;
+  --color-gold-hover: #9F7626;
+  --color-gold-soft: #FBF4E4;
+  --color-teal: #1D7A6E;
+  --color-teal-soft: #E8F4F2;
+  --color-coral: #C85A4B;
+  --color-coral-soft: #FCEDEB;
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+}
+
+:root {
+  --bg-canvas: #FAF7F2;
+  --bg-soft: #F3EEE4;
+  --bg-card: #FFFFFF;
+  --border-hairline: #E6DEC8;
+  --text-primary: #17181C;
+  --text-muted: #635D53;
+  --accent-gold: #B88B32;
+  --accent-teal: #1D7A6E;
+}
+
+.theme-obsidian {
+  --bg-canvas: #111214;
+  --bg-soft: #16181D;
+  --bg-card: #1A1C21;
+  --border-hairline: #2F333C;
+  --text-primary: #EBE6DC;
+  --text-muted: #9CA1AB;
+  --accent-gold: #C9A24B;
+  --accent-teal: #3AB8A8;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+.cream-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px rgba(23, 24, 28, 0.03), 0 10px 28px -18px rgba(139, 107, 46, 0.14);
+}
+
+.cream-card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.cream-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: #D9C9A0;
+  box-shadow: 0 4px 12px rgba(23, 24, 28, 0.05), 0 16px 32px -18px rgba(184, 139, 50, 0.22);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cream-gradient-hero {
+  background:
+    radial-gradient(60% 50% at 80% 10%, rgba(184, 139, 50, 0.12), transparent 70%),
+    radial-gradient(50% 45% at 15% 20%, rgba(29, 122, 110, 0.09), transparent 70%),
+    #FAF7F2;
+}

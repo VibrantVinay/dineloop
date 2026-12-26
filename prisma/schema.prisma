@@ -1,0 +1,1072 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum BusinessType {
+  RESTAURANT
+  CAFE
+  QSR
+  HOTEL
+  RESORT
+  CHAIN
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  TENANT_OWNER
+  OUTLET_MANAGER
+  CASHIER
+  HOUSEKEEPING
+}
+
+enum PlacementType {
+  TABLE_TENT
+  BILL_FOLDER
+  COUNTER_POS
+  TAKEAWAY_BAG
+  IN_ROOM
+  WAITER_TAG
+  PARTNER_REFERRAL
+  WIFI_PORTAL
+  BANQUET
+  EVENT
+}
+
+enum RfmSegment {
+  CHAMPION
+  LOYAL
+  NEW_ONE_TIMER
+  AT_RISK
+  DORMANT
+}
+
+enum MessageChannel {
+  WHATSAPP
+  SMS
+  EMAIL
+}
+
+enum ConsentType {
+  PROMO_MARKETING
+  UTILITY
+}
+
+enum DataRequestType {
+  EXPORT
+  ERASURE
+}
+
+enum DataRequestStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
+
+enum RewardType {
+  PERCENT_OFF
+  FLAT_OFF
+  FREE_ITEM
+  BOGO
+}
+
+enum VoucherStatus {
+  LOCKED
+  ACTIVE
+  REDEEMED
+  EXPIRED
+  VOID
+}
+
+enum VerificationMethod {
+  PIN
+  QR_SCAN
+  OTP
+}
+
+enum LoyaltyTier {
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+enum MessageCategory {
+  MARKETING
+  UTILITY
+  AUTH
+  SERVICE
+}
+
+enum DltHeaderType {
+  PROMO
+  SERVICE
+  TRANSACTIONAL
+}
+
+enum AutomationTrigger {
+  WELCOME_VOUCHER
+  BIRTHDAY
+  ANNIVERSARY
+  WIN_BACK_30D
+  WIN_BACK_60D
+  SLOW_HOUR
+  POST_VISIT_FEEDBACK
+  RESERVATION_REMINDER
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  COMPLETED
+  PAUSED
+}
+
+enum MessageStatus {
+  QUEUED
+  SKIPPED_CAP
+  SKIPPED_OPTOUT
+  SKIPPED_DLT_WINDOW
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum FeedbackStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+  DELIVERY
+  ROOM_SERVICE
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  ACCEPTED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  SEATED
+  CANCELLED
+  NO_SHOW
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  SEATED
+  LEFT
+}
+
+enum ServiceRequestType {
+  HOUSEKEEPING
+  LAUNDRY
+  MAINTENANCE
+  CONCIERGE
+  LATE_CHECKOUT
+  SPA
+  BANQUET_LEAD
+}
+
+enum ServiceRequestStatus {
+  NEW
+  ASSIGNED
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+enum LedgerDirection {
+  CREDIT
+  DEBIT
+}
+
+// ============================================================
+// 1. PLATFORM & BILLING
+// ============================================================
+
+model SubscriptionPlan {
+  id                  String   @id @default(cuid())
+  code                String   @unique
+  name                String
+  description         String
+  priceInrPaise       Int
+  maxOutlets          Int      @default(1)
+  maxMonthlyMessages  Int      @default(1000)
+  includedCreditsPaise Int     @default(0)
+  featureFlags        Json     @default("{}")
+  active              Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tenants Tenant[]
+}
+
+model PlatformRateConfig {
+  id                 String         @id @default(cuid())
+  channel            MessageChannel
+  category           MessageCategory
+  ratePaiseExGst     Int
+  gstPercent         Int            @default(18)
+  description        String         @default("")
+  inrBillingReady    Boolean        @default(true)
+  updatedAt          DateTime       @updatedAt
+
+  @@unique([channel, category])
+}
+
+model Tenant {
+  id                   String             @id @default(cuid())
+  name                 String
+  slug                 String             @unique
+  businessType         BusinessType       @default(RESTAURANT)
+  brandConfig          Json               @default("{}")
+  planId               String
+  subscriptionStatus   SubscriptionStatus @default(TRIAL)
+  featureFlags         Json               @default("{}")
+  defaultTimezone      String             @default("Asia/Kolkata")
+  currency             String             @default("INR")
+  fssaiNumber          String?
+  gstin                String?
+  privacyNoticeText    String?
+  dpaAcceptedAt        DateTime?
+  monthlyPromoCap      Int                @default(4)
+  postPaidAllowed      Boolean            @default(false)
+  smsFallbackEnabled   Boolean            @default(true)
+  messagingConfigEnc   String?
+  dltVerified          Boolean            @default(false)
+  metaVerified         Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  plan                 SubscriptionPlan   @relation(fields: [planId], references: [id])
+  outlets              Outlet[]
+  creditWallet         CreditWallet?
+  creditLedger         CreditLedger[]
+  users                User[]
+  auditLogs            AuditLog[]
+  qrCodes              QrCode[]
+  guests               Guest[]
+  consentLogs          ConsentLog[]
+  dataRequests         DataRequest[]
+  voucherRules         VoucherRule[]
+  vouchers             Voucher[]
+  stampPrograms        StampCardProgram[]
+  loyaltyAccounts      LoyaltyAccount[]
+  referrals            Referral[]
+  giftCards            GiftCard[]
+  messageTemplates     MessageTemplate[]
+  automationRules      AutomationRule[]
+  campaigns            Campaign[]
+  messageLogs          MessageLog[]
+  feedbackResponses    FeedbackResponse[]
+  posSyncEvents        PosSyncEvent[]
+}
+
+model Outlet {
+  id                String   @id @default(cuid())
+  tenantId          String
+  name              String
+  slug              String   @unique
+  address           String   @default("")
+  city              String   @default("")
+  phone             String?
+  googleReviewUrl   String?
+  upiId             String?
+  wifiSsid          String?
+  wifiPasswordEnc   String?
+  breakfastTimings  String?
+  localNotes        String?
+  active            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffProfiles     StaffProfile[]
+  qrCodes           QrCode[]
+  voucherRules      VoucherRule[]
+  vouchers          Voucher[]
+  redemptions       Redemption[]
+  campaigns         Campaign[]
+  feedbackResponses FeedbackResponse[]
+  menuCategories    MenuCategory[]
+  menuItems         MenuItem[]
+  directOrders      DirectOrder[]
+  reservations      TableReservation[]
+  waitlistEntries   WaitlistEntry[]
+  hotelRooms        HotelRoom[]
+  preArrivalChecks  PreArrivalCheckIn[]
+  serviceRequests   ServiceRequest[]
+  posSyncEvents     PosSyncEvent[]
+  aiFaqKnowledge    AiFaqKnowledge[]
+
+  @@index([tenantId])
+}
+
+model CreditWallet {
+  id           String   @id @default(cuid())
+  tenantId     String   @unique
+  balancePaise Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+}
+
+model CreditLedger {
+  id             String          @id @default(cuid())
+  tenantId       String
+  direction      LedgerDirection
+  amountPaise    Int
+  balanceAfter   Int
+  reason         String
+  referenceId    String?
+  createdById    String?
+  createdAt      DateTime        @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+}
+
+// ============================================================
+// 2. IDENTITY & ACCESS
+// ============================================================
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  name              String
+  passwordHash      String
+  role              UserRole
+  tenantId          String?
+  assignedOutletIds String[] @default([])
+  active            Boolean  @default(true)
+  lastLoginAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant   Tenant?   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([tenantId])
+}
+
+model StaffProfile {
+  id                 String   @id @default(cuid())
+  outletId           String
+  name               String
+  staffCode          String
+  roleLabel          String   @default("Cashier")
+  pinHash            String
+  upiId              String?
+  canOverrideMinBill Boolean  @default(false)
+  active             Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  outlet      Outlet       @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  qrCodes     QrCode[]
+  redemptions Redemption[]
+
+  @@unique([outletId, staffCode])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  tenantId   String?
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json     @default("{}")
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+}
+
+model JobRunLog {
+  id          String   @id @default(cuid())
+  jobName     String
+  status      String
+  summary     Json     @default("{}")
+  durationMs  Int      @default(0)
+  errorText   String?
+  startedAt   DateTime @default(now())
+  finishedAt  DateTime?
+}
+
+// ============================================================
+// 3. QR ACQUISITION
+// ============================================================
+
+model QrCode {
+  id             String        @id @default(cuid())
+  tenantId       String
+  outletId       String
+  code           String        @unique
+  placementType  PlacementType
+  label          String
+  targetUrl      String
+  campaignId     String?
+  waiterStaffId  String?
+  partnerName    String?
+  roomNumber     String?
+  scanCount      Int           @default(0)
+  signupCount    Int           @default(0)
+  active         Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet       Outlet        @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  waiterStaff  StaffProfile? @relation(fields: [waiterStaffId], references: [id], onDelete: SetNull)
+  scans        QrScanEvent[]
+  consentLogs  ConsentLog[]
+  vouchers     Voucher[]
+
+  @@index([tenantId])
+  @@index([outletId])
+}
+
+model QrScanEvent {
+  id            String   @id @default(cuid())
+  qrCodeId      String
+  deviceType    String   @default("mobile")
+  userAgentHash String?
+  sourceTag     String?
+  createdAt     DateTime @default(now())
+
+  qrCode QrCode @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+
+  @@index([qrCodeId, createdAt])
+}
+
+// ============================================================
+// 4. GUESTS & PRIVACY VAULT
+// ============================================================
+
+model Guest {
+  id                 String     @id @default(cuid())
+  tenantId           String
+  fullName           String
+  phoneE164          String
+  phoneMasked        String
+  email              String?
+  birthdayDay        Int?
+  birthdayMonth      Int?
+  anniversaryDay     Int?
+  anniversaryMonth   Int?
+  languagePref       String     @default("en")
+  totalVisits        Int        @default(0)
+  lifetimeSpendPaise Int        @default(0)
+  lastVisitAt        DateTime?
+  rfmSegment         RfmSegment @default(NEW_ONE_TIMER)
+  tags               String[]   @default([])
+  optedInPromo       Boolean    @default(false)
+  sourceQrCode       String?
+  isAnonymized       Boolean    @default(false)
+  anonymizedAt       DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  tenant            Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  consentLogs       ConsentLog[]
+  dataRequests      DataRequest[]
+  vouchers          Voucher[]
+  stampProgress     GuestStampProgress[]
+  loyaltyAccount    LoyaltyAccount?
+  referralsGiven    Referral[]           @relation("ReferrerGuest")
+  referralsReceived Referral[]           @relation("ReferredGuest")
+  messageLogs       MessageLog[]
+  feedbackResponses FeedbackResponse[]
+  directOrders      DirectOrder[]
+
+  @@unique([tenantId, phoneE164])
+  @@index([tenantId, rfmSegment])
+  @@index([tenantId, birthdayMonth, birthdayDay])
+}
+
+model ConsentLog {
+  id                 String         @id @default(cuid())
+  tenantId           String
+  guestId            String
+  channel            MessageChannel
+  consentType        ConsentType
+  granted            Boolean
+  consentTextVersion String         @default("v1.0")
+  exactTextSnapshot  String
+  sourceQrCodeId     String?
+  ipHash             String?
+  withdrawnAt        DateTime?
+  createdAt          DateTime       @default(now())
+
+  tenant       Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guest        Guest   @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  sourceQrCode QrCode? @relation(fields: [sourceQrCodeId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, guestId])
+}
+
+model DataRequest {
+  id          String            @id @default(cuid())
+  tenantId    String
+  guestId     String
+  requestType DataRequestType
+  status      DataRequestStatus @default(PENDING)
+  notes       String?
+  completedAt DateTime?
+  createdAt   DateTime          @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guest  Guest  @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+// ============================================================
+// 5. VOUCHERS, LOYALTY & REDEMPTION
+// ============================================================
+
+model VoucherRule {
+  id                  String     @id @default(cuid())
+  tenantId            String
+  outletId            String?
+  name                String
+  description         String?
+  rewardType          RewardType @default(PERCENT_OFF)
+  discountValue       Int        @default(10)
+  minBillPaise        Int        @default(30000)
+  maxDiscountPaise    Int        @default(50000)
+  nextVisitDelayHours Int        @default(4)
+  validityDays        Int        @default(30)
+  validDaysOfWeek     Int[]      @default([0, 1, 2, 3, 4, 5, 6])
+  validStartTime      String     @default("00:00")
+  validEndTime        String     @default("23:59")
+  exclusionsText      String?
+  perPhoneCooldownDays Int       @default(30)
+  requireOtpAbovePaise Int?
+  isDefaultWelcome    Boolean    @default(false)
+  active              Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet          Outlet?          @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  vouchers        Voucher[]
+  automationRules AutomationRule[]
+
+  @@index([tenantId])
+}
+
+model Voucher {
+  id            String        @id @default(cuid())
+  tenantId      String
+  outletId      String
+  guestId       String
+  voucherRuleId String
+  code          String        @unique
+  status        VoucherStatus @default(LOCKED)
+  issuedViaQrId String?
+  activatesAt   DateTime
+  expiresAt     DateTime
+  redeemedAt    DateTime?
+  voidReason    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet      Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  guest       Guest       @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  voucherRule VoucherRule @relation(fields: [voucherRuleId], references: [id])
+  issuedViaQr QrCode?     @relation(fields: [issuedViaQrId], references: [id], onDelete: SetNull)
+  redemption  Redemption?
+
+  @@index([tenantId, status])
+  @@index([guestId])
+}
+
+model Redemption {
+  id                   String             @id @default(cuid())
+  voucherId            String             @unique
+  outletId             String
+  staffProfileId       String
+  billAmountPaise      Int
+  discountAppliedPaise Int
+  netPayablePaise      Int
+  posInvoiceNumber     String
+  verificationMethod   VerificationMethod @default(PIN)
+  otpVerified          Boolean            @default(false)
+  notes                String?
+  createdAt            DateTime           @default(now())
+
+  voucher      Voucher            @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  outlet       Outlet             @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  staffProfile StaffProfile       @relation(fields: [staffProfileId], references: [id])
+  feedbacks    FeedbackResponse[]
+
+  @@index([outletId, createdAt])
+}
+
+model StampCardProgram {
+  id             String   @id @default(cuid())
+  tenantId       String
+  name           String
+  stampsRequired Int      @default(6)
+  rewardLabel    String   @default("1 Free Signature Beverage")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  tenant   Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  progress GuestStampProgress[]
+}
+
+model GuestStampProgress {
+  id          String   @id @default(cuid())
+  programId   String
+  guestId     String
+  stampsCount Int      @default(0)
+  rewardsWon  Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  program StampCardProgram @relation(fields: [programId], references: [id], onDelete: Cascade)
+  guest   Guest            @relation(fields: [guestId], references: [id], onDelete: Cascade)
+
+  @@unique([programId, guestId])
+}
+
+model LoyaltyAccount {
+  id            String      @id @default(cuid())
+  tenantId      String
+  guestId       String      @unique
+  tier          LoyaltyTier @default(SILVER)
+  pointsBalance Int         @default(0)
+  lifetimePts   Int         @default(0)
+  updatedAt     DateTime    @updatedAt
+
+  tenant Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guest  Guest          @relation(fields: [guestId], references: [id], onDelete: Cascade)
+  ledger PointsLedger[]
+}
+
+model PointsLedger {
+  id        String          @id @default(cuid())
+  accountId String
+  direction LedgerDirection
+  points    Int
+  reason    String
+  createdAt DateTime        @default(now())
+
+  account LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+model Referral {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  referrerGuestId    String
+  referredGuestId    String?
+  referralCode       String   @unique
+  rewardIssuedStatus String   @default("PENDING")
+  createdAt          DateTime @default(now())
+
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  referrerGuest Guest  @relation("ReferrerGuest", fields: [referrerGuestId], references: [id], onDelete: Cascade)
+  referredGuest Guest? @relation("ReferredGuest", fields: [referredGuestId], references: [id], onDelete: SetNull)
+}
+
+model GiftCard {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  code                String   @unique
+  purchaserName       String
+  purchaserPhone      String
+  recipientName       String?
+  initialBalancePaise Int
+  currentBalancePaise Int
+  expiryAt            DateTime
+  status              String   @default("ACTIVE")
+  createdAt           DateTime @default(now())
+
+  tenant Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  txns   GiftCardTxn[]
+}
+
+model GiftCardTxn {
+  id          String          @id @default(cuid())
+  giftCardId  String
+  direction   LedgerDirection
+  amountPaise Int
+  note        String?
+  createdAt   DateTime        @default(now())
+
+  giftCard GiftCard @relation(fields: [giftCardId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================
+// 6. MESSAGING & AUTOMATIONS
+// ============================================================
+
+model MessageTemplate {
+  id                 String          @id @default(cuid())
+  tenantId           String?
+  name               String
+  channel            MessageChannel
+  category           MessageCategory
+  dltTemplateId      String?
+  dltHeaderType      DltHeaderType?
+  metaTemplateName   String?
+  metaApprovalStatus String          @default("APPROVED")
+  bodyText           String
+  mediaUrl           String?
+  festivalTag        String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  tenant          Tenant?          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  automationRules AutomationRule[]
+  campaigns       Campaign[]
+}
+
+model AutomationRule {
+  id                String            @id @default(cuid())
+  tenantId          String
+  triggerType       AutomationTrigger
+  name              String
+  active            Boolean           @default(true)
+  channelPreference MessageChannel    @default(WHATSAPP)
+  templateId        String?
+  voucherRuleId     String?
+  sendTimeIst       String            @default("09:00")
+  leadDays          Int               @default(0)
+  cooldownDays      Int               @default(30)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  template    MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  voucherRule VoucherRule?     @relation(fields: [voucherRuleId], references: [id], onDelete: SetNull)
+  messageLogs MessageLog[]
+
+  @@unique([tenantId, triggerType])
+}
+
+model Campaign {
+  id             String         @id @default(cuid())
+  tenantId       String
+  outletId       String?
+  name           String
+  audienceFilter Json           @default("{}")
+  channel        MessageChannel @default(WHATSAPP)
+  templateId     String?
+  customBody     String?
+  scheduledAt    DateTime?
+  status         CampaignStatus @default(DRAFT)
+  statsJson      Json           @default("{}")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet      Outlet?          @relation(fields: [outletId], references: [id], onDelete: SetNull)
+  template    MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  messageLogs MessageLog[]
+
+  @@index([tenantId])
+}
+
+model MessageLog {
+  id                 String          @id @default(cuid())
+  tenantId           String
+  guestId            String?
+  campaignId         String?
+  automationRuleId   String?
+  idempotencyKey     String          @unique
+  channel            MessageChannel
+  routeCategory      MessageCategory
+  dltHeaderType      DltHeaderType?
+  recipientMasked    String
+  providerMessageId  String?
+  estimatedCostPaise Int             @default(0)
+  status             MessageStatus   @default(QUEUED)
+  errorCode          String?
+  renderedBody       String
+  sentAt             DateTime?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guest          Guest?          @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  campaign       Campaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  automationRule AutomationRule? @relation(fields: [automationRuleId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@index([guestId, status, createdAt])
+}
+
+// ============================================================
+// 7. REPUTATION & FEEDBACK
+// ============================================================
+
+model FeedbackResponse {
+  id                      String         @id @default(cuid())
+  tenantId                String
+  outletId                String
+  guestId                 String?
+  redemptionId            String?
+  token                   String         @unique @default(cuid())
+  rating                  Int
+  comment                 String?
+  clickedGoogleReviewLink Boolean        @default(false)
+  status                  FeedbackStatus @default(OPEN)
+  managerNote             String?
+  resolvedAt              DateTime?
+  createdAt               DateTime       @default(now())
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet     Outlet      @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  guest      Guest?      @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  redemption Redemption? @relation(fields: [redemptionId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, status])
+}
+
+// ============================================================
+// 8. RESTAURANT & HOTEL OPS MODULES
+// ============================================================
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  outletId  String
+  name      String
+  sortOrder Int        @default(0)
+  active    Boolean    @default(true)
+
+  outlet Outlet     @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  items  MenuItem[]
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  outletId    String
+  categoryId  String
+  name        String
+  description String   @default("")
+  pricePaise  Int
+  isVeg       Boolean  @default(true)
+  isVegan     Boolean  @default(false)
+  isJain      Boolean  @default(false)
+  spiceLevel  String   @default("Medium")
+  allergens   String[] @default([])
+  imageUrl    String?
+  inStock     Boolean  @default(true)
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  outlet     Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  category   MenuCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems DirectOrderItem[]
+}
+
+model DirectOrder {
+  id               String      @id @default(cuid())
+  outletId         String
+  guestId          String?
+  orderNumber      String      @unique
+  orderType        OrderType   @default(DINE_IN)
+  tableOrRoomLabel String
+  customerName     String
+  customerPhone    String
+  status           OrderStatus @default(PENDING_PAYMENT)
+  subtotalPaise    Int
+  taxPaise         Int
+  discountPaise    Int         @default(0)
+  totalPaise       Int
+  paymentRef       String?
+  paymentStatus    String      @default("PENDING")
+  invoiceNumber    String?
+  notes            String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  outlet Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  guest  Guest?            @relation(fields: [guestId], references: [id], onDelete: SetNull)
+  items  DirectOrderItem[]
+
+  @@index([outletId, createdAt])
+}
+
+model DirectOrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  menuItemId     String
+  nameSnapshot   String
+  pricePaise     Int
+  quantity       Int
+  lineTotalPaise Int
+
+  order    DirectOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem MenuItem    @relation(fields: [menuItemId], references: [id])
+}
+
+model TableReservation {
+  id             String            @id @default(cuid())
+  outletId       String
+  guestName      String
+  phone          String
+  partySize      Int
+  reservedFor    DateTime
+  depositPaise   Int               @default(0)
+  depositStatus  String            @default("NONE")
+  status         ReservationStatus @default(CONFIRMED)
+  notes          String?
+  reminderSentAt DateTime?
+  createdAt      DateTime          @default(now())
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+}
+
+model WaitlistEntry {
+  id                String         @id @default(cuid())
+  outletId          String
+  guestName         String
+  phone             String
+  partySize         Int
+  status            WaitlistStatus @default(WAITING)
+  estimatedWaitMins Int            @default(15)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+}
+
+model HotelRoom {
+  id         String  @id @default(cuid())
+  outletId   String
+  roomNumber String
+  category   String  @default("Deluxe")
+  floor      String  @default("1")
+  qrCodeSlug String?
+  active     Boolean @default(true)
+
+  outlet          Outlet           @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  serviceRequests ServiceRequest[]
+
+  @@unique([outletId, roomNumber])
+}
+
+model PreArrivalCheckIn {
+  id                 String    @id @default(cuid())
+  outletId           String
+  bookingToken       String    @unique
+  bookingRef         String
+  guestName          String
+  phone              String
+  checkInDate        DateTime
+  roomCategory       String    @default("Deluxe")
+  idDocUrlEncrypted  String?
+  idDocType          String?
+  grcSignatureData   String?
+  grcSignedAt        DateTime?
+  upsellSelections   Json      @default("[]")
+  cFormRequired      Boolean   @default(false)
+  nationality        String    @default("Indian")
+  status             String    @default("PENDING")
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+}
+
+model ServiceRequest {
+  id         String               @id @default(cuid())
+  outletId   String
+  roomId     String?
+  type       ServiceRequestType
+  guestName  String?
+  guestPhone String?
+  roomLabel  String?
+  message    String
+  assignedTo String?
+  status     ServiceRequestStatus @default(NEW)
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  outlet Outlet     @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  room   HotelRoom? @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  @@index([outletId, status])
+}
+
+model PosSyncEvent {
+  id             String    @id @default(cuid())
+  tenantId       String
+  outletId       String
+  externalBillId String
+  guestPhone     String?
+  amountPaise    Int
+  payload        Json
+  processedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([outletId, externalBillId])
+}
+
+model AiFaqKnowledge {
+  id           String   @id @default(cuid())
+  outletId     String
+  question     String
+  answer       String
+  languageCode String   @default("en")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  outlet Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+}
