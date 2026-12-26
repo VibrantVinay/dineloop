@@ -142,8 +142,7 @@ export default function LandingPage() {
               just 3 fields in 10 seconds to unlock a{" "}
               <strong className="text-[#17181C] font-semibold">
                 time-locked 10% next-visit voucher
-              </strong>{" "}
-              — automatically followed by birthdays, win-backs, and WhatsApp drops.
+              </strong>{" "}- automatically followed by birthdays, win-backs, and WhatsApp drops.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link href="/login">

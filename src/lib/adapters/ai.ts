@@ -32,7 +32,7 @@ function buildFallbackAnswer(req: ConciergeRequest): string {
     return "Every guest who scans the QR receives a unique single-use next-visit voucher (e.g., 10% off) that is time-locked for 4–12 hours by default so it only applies on their NEXT visit, protecting your current bill margin.";
   }
   if (q.includes("dpdp") || q.includes("privacy") || q.includes("consent") || q.includes("dlt")) {
-    return `${BRAND.name} is built for Indian DPDP & TRAI DLT compliance: only Name, Phone, and Birthday (DD/MM — no birth year) are collected, promotional consent is a separate pre-unchecked box, STOP opt-out is instant, and promotional SMS respects the 10 AM–9 PM IST curfew.`;
+    return `${BRAND.name} is built for Indian DPDP & TRAI DLT compliance: only Name, Phone, and Birthday (DD/MM - no birth year) are collected, promotional consent is a separate pre-unchecked box, STOP opt-out is instant, and promotional SMS respects the 10 AM–9 PM IST curfew.`;
   }
   if (q.includes("whatsapp") || q.includes("sms")) {
     return "You can send WhatsApp/SMS messages via our built-in Sandbox, Meta WhatsApp Cloud API, TRAI DLT SMS gateways, or zero-fee click-to-send WhatsApp links directly from your guest database.";
@@ -57,10 +57,10 @@ export async function askAiConcierge(req: ConciergeRequest): Promise<ConciergeRe
       ? `\nApproved Venue FAQs:\n${req.faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n")}`
       : "";
 
-  const systemPrompt = `You are the helpful, warm, concise hospitality assistant for ${BRAND.name} — an Indian multi-tenant QR guest retention, loyalty, marketing automation, and hotel operations SaaS platform.
+  const systemPrompt = `You are the helpful, warm, concise hospitality assistant for ${BRAND.name} - an Indian multi-tenant QR guest retention, loyalty, marketing automation, and hotel operations SaaS platform.
 Key public product facts:
 - Pricing: Starter ₹799/mo, Growth ₹1,999/mo, Hospitality Pro ₹3,999/mo (ex-GST).
-- Core loop: 3-field QR form (Name, Phone +91, Birthday DD/MM only — never birth year) + separate pre-unchecked opt-in consent.
+- Core loop: 3-field QR form (Name, Phone +91, Birthday DD/MM only - never birth year) + separate pre-unchecked opt-in consent.
 - Next-visit time-locked vouchers (4–12h delay) protect margins; cashiers redeem with a 4-digit PIN + POS invoice # on any phone.
 - India compliance: DPDP consent logs, instant STOP opt-out, right-to-erasure anonymization, TRAI DLT 10 AM–9 PM IST promo curfew.
 - Hotel suite: In-room QR hub, housekeeping requests, contactless pre-arrival check-in, digital GRC, banquet leads.

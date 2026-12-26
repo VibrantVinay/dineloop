@@ -90,7 +90,7 @@ export default function MenuOrdersPage() {
             </h2>
             {data?.tenant && (
               <p className="text-[11px] text-[#7A7265] mb-3">
-                GSTIN: {data.tenant.gstin || "—"} · FSSAI: {data.tenant.fssaiNumber || "—"}
+                GSTIN: {data.tenant.gstin || "-"} · FSSAI: {data.tenant.fssaiNumber || "-"}
               </p>
             )}
             <div className="space-y-2.5">

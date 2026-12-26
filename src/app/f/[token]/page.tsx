@@ -78,7 +78,7 @@ export default function FeedbackPage() {
           <div className="space-y-4">
             <CheckCircle2 className="w-12 h-12 text-[#1D7A6E] mx-auto" />
             <h2 className="font-display text-2xl font-semibold">
-              {rating >= 4 ? "Thank you for the love!" : "We heard you — sorry!"}
+              {rating >= 4 ? "Thank you for the love!" : "We heard you - sorry!"}
             </h2>
             <p className="text-sm text-[#635D53]">
               {rating >= 4

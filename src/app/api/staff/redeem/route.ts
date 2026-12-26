@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       billAmountPaise,
     });
 
-    // ATOMIC TRANSACTION — prevents double redemption under concurrent cashier submits!
+    // ATOMIC TRANSACTION - prevents double redemption under concurrent cashier submits!
     const redemption = await prisma.$transaction(async (tx) => {
       const updated = await tx.voucher.updateMany({
         where: {

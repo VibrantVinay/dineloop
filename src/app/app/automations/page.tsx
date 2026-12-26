@@ -109,7 +109,7 @@ export default function AutomationsPage() {
               <Badge variant={j.status === "SUCCESS" ? "teal" : "coral"}>{j.status}</Badge>
             </div>
           ))}
-          {jobs.length === 0 && <p className="text-xs text-[#7A7265]">No runs logged yet — click &ldquo;Run Daily Job Now&rdquo; to execute.</p>}
+          {jobs.length === 0 && <p className="text-xs text-[#7A7265]">No runs logged yet - click &ldquo;Run Daily Job Now&rdquo; to execute.</p>}
         </div>
       </Card>
     </DashboardShell>

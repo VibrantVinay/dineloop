@@ -16,7 +16,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — ${BRAND.tagline}`,
+  title: `${BRAND.name} - ${BRAND.tagline}`,
   description:
     "Turn one-time restaurant diners and hotel guests into repeat regulars with dynamic QR rewards, time-locked next-visit vouchers, WhatsApp/SMS automations, and DPDP-compliant guest retention.",
 };

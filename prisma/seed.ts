@@ -259,7 +259,7 @@ async function main() {
     },
   });
 
-  // 5. TENANT 1 — Spice Courtyard (Casual Dining, Kochi — Growth Plan)
+  // 5. TENANT 1 - Spice Courtyard (Casual Dining, Kochi - Growth Plan)
   const spiceTenant = await prisma.tenant.upsert({
     where: { slug: "spice-courtyard" },
     update: {},
@@ -296,7 +296,7 @@ async function main() {
     update: {},
     create: {
       tenantId: spiceTenant.id,
-      name: "Spice Courtyard — Panampilly Nagar",
+      name: "Spice Courtyard - Panampilly Nagar",
       slug: "spice-courtyard-kochi",
       address: "14 Avenue Road, Panampilly Nagar, Kochi, Kerala 682036",
       city: "Kochi",
@@ -397,14 +397,14 @@ async function main() {
     signups: number;
     waiterStaffId?: string;
   }> = [
-    { code: "SC-TBL1", placementType: "TABLE_TENT", label: "Table #1 — Courtyard", scans: 184, signups: 62 },
-    { code: "SC-TBL2", placementType: "TABLE_TENT", label: "Table #2 — Courtyard", scans: 162, signups: 54 },
-    { code: "SC-TBL3", placementType: "TABLE_TENT", label: "Table #3 — Window", scans: 141, signups: 49 },
-    { code: "SC-TBL4", placementType: "TABLE_TENT", label: "Table #4 — Family Booth", scans: 198, signups: 71 },
+    { code: "SC-TBL1", placementType: "TABLE_TENT", label: "Table #1 - Courtyard", scans: 184, signups: 62 },
+    { code: "SC-TBL2", placementType: "TABLE_TENT", label: "Table #2 - Courtyard", scans: 162, signups: 54 },
+    { code: "SC-TBL3", placementType: "TABLE_TENT", label: "Table #3 - Window", scans: 141, signups: 49 },
+    { code: "SC-TBL4", placementType: "TABLE_TENT", label: "Table #4 - Family Booth", scans: 198, signups: 71 },
     { code: "SC-BILL", placementType: "BILL_FOLDER", label: "Bill Folder Card", scans: 268, signups: 98 },
     { code: "SC-POS1", placementType: "COUNTER_POS", label: "Counter POS Standee", scans: 154, signups: 44 },
     { code: "SC-BAG1", placementType: "TAKEAWAY_BAG", label: "Takeaway Bag Flyer", scans: 112, signups: 26 },
-    { code: "SC-WTRM", placementType: "WAITER_TAG", label: "Steward Badge — Meera", scans: 89, signups: 38, waiterStaffId: waiterStaff.id },
+    { code: "SC-WTRM", placementType: "WAITER_TAG", label: "Steward Badge - Meera", scans: 89, signups: 38, waiterStaffId: waiterStaff.id },
   ];
 
   const qrIds: string[] = [];
@@ -848,7 +848,7 @@ async function main() {
     });
   }
 
-  // 6. TENANT 2 — Malabar Crest Resort (Boutique Hotel, Kasaragod — Hospitality Pro Plan)
+  // 6. TENANT 2 - Malabar Crest Resort (Boutique Hotel, Kasaragod - Hospitality Pro Plan)
   const hotelTenant = await prisma.tenant.upsert({
     where: { slug: "malabar-crest" },
     update: {},
@@ -885,7 +885,7 @@ async function main() {
     update: {},
     create: {
       tenantId: hotelTenant.id,
-      name: "Malabar Crest Resort — Bekal",
+      name: "Malabar Crest Resort - Bekal",
       slug: "malabar-crest-bekal",
       address: "Bekal Fort Cliff Road, Kasaragod, Kerala 671316",
       city: "Kasaragod",
@@ -947,7 +947,7 @@ async function main() {
           outletId: hotelOutlet.id,
           code,
           placementType: "IN_ROOM",
-          label: `Room ${r.roomNumber} — ${r.category}`,
+          label: `Room ${r.roomNumber} - ${r.category}`,
           roomNumber: r.roomNumber,
           targetUrl: `/h/${hotelOutlet.slug}/${r.roomNumber}`,
           scanCount: 24 + Number(r.roomNumber) % 15,
@@ -965,7 +965,7 @@ async function main() {
         outletId: hotelOutlet.id,
         code: "MC-DRV01",
         placementType: "PARTNER_REFERRAL",
-        label: "Cab Partner — Bekal Transfers",
+        label: "Cab Partner - Bekal Transfers",
         partnerName: "Bekal Coastal Cabs",
         targetUrl: "/r/MC-DRV01",
         scanCount: 47,

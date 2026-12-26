@@ -269,7 +269,13 @@ export default function AppOverviewPage() {
                     <p className="text-xs text-[#635D53] tabular-nums">{g.phoneMasked}</p>
                   </div>
                   <Badge variant={g.daysAway === 0 ? "gold" : "neutral"}>
-                    {g.daysAway === 0 ? "Today 🎉" : formatMonthDay(g.birthdayDay, g.birthdayMonth)}
+                    {g.daysAway === 0 ? (
+                      <>
+                        <Cake className="w-3 h-3" /> Today
+                      </>
+                    ) : (
+                      formatMonthDay(g.birthdayDay, g.birthdayMonth)
+                    )}
                   </Badge>
                 </div>
               ))}

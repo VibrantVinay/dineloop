@@ -60,7 +60,7 @@ export default function VoucherPassPage() {
     const tick = () => {
       const diff = new Date(voucher.activatesAt).getTime() - Date.now();
       if (diff <= 0) {
-        setCountdown("Unlocking now — refresh page!");
+        setCountdown("Unlocking now - refresh page!");
         return;
       }
       const h = Math.floor(diff / 3600000);
@@ -162,7 +162,7 @@ export default function VoucherPassPage() {
             {voucher.status === "REDEEMED" && voucher.redemption && (
               <div className="rounded-2xl bg-[#E8F4F2] border border-[#BFE0DA] p-4 text-left space-y-1 text-xs text-[#156056]">
                 <p className="font-semibold flex items-center gap-1.5 text-sm">
-                  <CheckCircle2 className="w-4 h-4" /> Redeemed — Thank you!
+                  <CheckCircle2 className="w-4 h-4" /> Redeemed - Thank you!
                 </p>
                 <p>Invoice: <strong className="tabular-nums">{voucher.redemption.posInvoiceNumber}</strong></p>
                 <p>Saved: <strong className="tabular-nums">{formatInr(voucher.redemption.discountAppliedPaise)}</strong></p>

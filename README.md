@@ -8,7 +8,7 @@ Designed with a **Warm Cream Editorial** interface (`#FAF7F2` canvas, `#FFFFFF` 
 
 ## Core Capabilities
 
-- **3-Field QR Guest Capture (`/r/[qrCode]`)**: Name, Phone (`+91` / E.164), and Birthday (Day & Month only — never birth year), plus a separate pre-unchecked DPDP promotional consent checkbox.
+- **3-Field QR Guest Capture (`/r/[qrCode]`)**: Name, Phone (`+91` / E.164), and Birthday (Day & Month only - never birth year), plus a separate pre-unchecked DPDP promotional consent checkbox.
 - **Time-Locked Next-Visit Vouchers (`/v/[voucherCode]`)**: Unique single-use codes (`DL-XXXX`) locked for 4–12 hours by default to protect current-bill margins.
 - **Atomic Cashier PIN Verification (`/staff/verify`)**: 4-digit staff PIN + POS invoice # inside a PostgreSQL transaction (`WHERE status IN ('ACTIVE','LOCKED')` + unique `Redemption.voucherId`) preventing double redemption.
 - **India Compliance Built-In**: DPDP consent snapshot log, instant `STOP` opt-out webhook (`/api/webhooks/messaging/inbound`), right-to-erasure anonymization, CSV formula-injection neutralization, rolling 30-day promo cap, and TRAI DLT 10 AM–9 PM IST promo SMS curfew.
@@ -68,8 +68,8 @@ npm run build
    - `DATABASE_URL` (Supabase Transaction Pooler URI with `?pgbouncer=true`)
    - `DIRECT_URL` (Supabase Direct connection URI for migrations)
    - `SESSION_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET`
-   - `GROQ_API_KEY` (optional — enables live AI Concierge)
-   - `RESEND_API_KEY` (optional — enables live low-rating email alerts)
+   - `GROQ_API_KEY` (optional - enables live AI Concierge)
+   - `RESEND_API_KEY` (optional - enables live low-rating email alerts)
    - `NEXT_PUBLIC_APP_URL` (your deployed Vercel URL)
 3. Run `npm run db:push && npm run db:seed` against Supabase.
 4. `vercel.json` schedules `/api/internal/cron/daily` daily at `03:30 UTC` (`09:00 AM IST`).

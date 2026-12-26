@@ -131,7 +131,7 @@ export default function PreArrivalCheckInPage() {
             <div>
               <label className="text-xs font-medium text-[#5D574D] block mb-1.5">Optional Arrival Upgrades</label>
               <div className="space-y-2">
-                {["Early Check-In (10 AM) — ₹999", "Airport Transfer — ₹1,800", "Sunset Kayak for 2 — ₹1,200"].map((u) => (
+                {["Early Check-In (10 AM) - ₹999", "Airport Transfer - ₹1,800", "Sunset Kayak for 2 - ₹1,200"].map((u) => (
                   <label key={u} className="flex items-center gap-2 text-xs rounded-xl border border-[#E6DEC8] bg-[#FAF7F2] px-3 py-2 cursor-pointer">
                     <input
                       type="checkbox"

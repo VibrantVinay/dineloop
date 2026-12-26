@@ -67,7 +67,7 @@ export function GuestSignupForm({
       }
       router.push(data.voucherUrl + (wifiMode ? "?wifi=connected" : ""));
     } catch {
-      setError("Network issue — please try once more.");
+      setError("Network issue - please try once more.");
     } finally {
       setLoading(false);
     }
@@ -127,7 +127,7 @@ export function GuestSignupForm({
 
           <div>
             <label className="block text-xs font-semibold text-[#4E4940] mb-1.5">
-              3. Birthday (Day &amp; Month only — no birth year)
+              3. Birthday (Day &amp; Month only - no birth year)
             </label>
             <div className="grid grid-cols-2 gap-3">
               <Select

@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       if (owner?.email) {
         await sendEmail({
           to: owner.email,
-          subject: `Urgent ${parsed.data.rating}★ Guest Feedback — ${outlet.name}`,
+          subject: `Urgent ${parsed.data.rating}★ Guest Feedback - ${outlet.name}`,
           html: buildBrandedEmailHtml({
             brandName: BRAND.name,
             heading: `Needs attention: ${parsed.data.rating}★ review received`,

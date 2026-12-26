@@ -61,7 +61,7 @@ export default function QrStudioPage() {
       <PageHeader
         eyebrow="Dynamic Acquisition Studio"
         title="QR Studio & Printable Kits"
-        description="Create trackable QRs for tables, bill folders, counters, takeaway bags, waiters, or hotel rooms — download print-ready PDF table tents."
+        description="Create trackable QRs for tables, bill folders, counters, takeaway bags, waiters, or hotel rooms - download print-ready PDF table tents."
         actions={
           <Button onClick={() => setOpen(true)}>
             <Plus className="w-4 h-4" /> Create Dynamic QR
@@ -124,7 +124,7 @@ export default function QrStudioPage() {
               </div>
               <div>
                 <label className="text-xs font-medium text-[#5D574D] block mb-1">Label</label>
-                <Input required placeholder="Table #8 — Terrace" value={label} onChange={(e) => setLabel(e.target.value)} />
+                <Input required placeholder="Table #8 - Terrace" value={label} onChange={(e) => setLabel(e.target.value)} />
               </div>
               <div>
                 <label className="text-xs font-medium text-[#5D574D] block mb-1">Placement Type</label>

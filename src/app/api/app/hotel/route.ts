@@ -65,7 +65,7 @@ export async function POST(req: Request) {
         outletId: outlet.id,
         code: slug,
         placementType: "IN_ROOM",
-        label: `Room ${parsed.data.roomNumber} — ${parsed.data.category}`,
+        label: `Room ${parsed.data.roomNumber} - ${parsed.data.category}`,
         roomNumber: parsed.data.roomNumber,
         targetUrl: `/h/${outlet.slug}/${parsed.data.roomNumber}`,
       },

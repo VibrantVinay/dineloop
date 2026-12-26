@@ -68,7 +68,7 @@ export function formatIstDateTime(date: Date | string): string {
 }
 
 export function formatMonthDay(day?: number | null, month?: number | null): string {
-  if (!day || !month) return "—";
+  if (!day || !month) return "-";
   const months = [
     "",
     "Jan",

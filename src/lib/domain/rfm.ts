@@ -31,27 +31,27 @@ export function classifyRfmSegment(input: RfmInput): RfmSegment {
 export const RFM_LABELS: Record<RfmSegment, { label: string; hint: string; color: string }> = {
   CHAMPION: {
     label: "Champion",
-    hint: "5+ visits & high spend — protect margins, send VIP perks",
+    hint: "5+ visits & high spend - protect margins, send VIP perks",
     color: "emerald",
   },
   LOYAL: {
     label: "Loyal",
-    hint: "3+ visits — great for new menu & chef special drops",
+    hint: "3+ visits - great for new menu & chef special drops",
     color: "gold",
   },
   NEW_ONE_TIMER: {
     label: "New / 1-Timer",
-    hint: "First visit — nudge second visit with time-locked voucher",
+    hint: "First visit - nudge second visit with time-locked voucher",
     color: "sky",
   },
   AT_RISK: {
     label: "At Risk (30–59d)",
-    hint: "Slipping away — send friendly win-back reminder",
+    hint: "Slipping away - send friendly win-back reminder",
     color: "amber",
   },
   DORMANT: {
     label: "Dormant (60d+)",
-    hint: "Inactive 60+ days — high-incentive comeback offer",
+    hint: "Inactive 60+ days - high-incentive comeback offer",
     color: "rose",
   },
 };
